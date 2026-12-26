@@ -1,0 +1,540 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Analysis - Test Analytics</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Base typography matching the original MUI Calibri stack */
+        body {
+            font-family: Calibri, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #F6F6F6;
+            color: #1C252E;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Sticky translucent top header */
+        .mui-header {
+            position: sticky;
+            top: 0;
+            z-index: 1101;
+            height: 64px;
+            background-color: rgba(249, 250, 251, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0px 2px 4px -1px rgba(145, 158, 171, 0.2), 0px 4px 5px 0px rgba(145, 158, 171, 0.14), 0px 1px 10px 0px rgba(145, 158, 171, 0.12);
+        }
+
+        /* MUI Card elevation shadow */
+        .mui-card {
+            background-color: #FFFFFF;
+            border-radius: 8px;
+            box-shadow: 0px 3px 3px -2px rgba(145, 158, 171, 0.2), 0px 3px 4px 0px rgba(145, 158, 171, 0.14), 0px 1px 8px 0px rgba(145, 158, 171, 0.12);
+            padding: 16px;
+        }
+
+        /* Exit Button */
+        .mui-exit-btn {
+            background-color: #FF5630;
+            color: #FFFFFF;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.875rem;
+            padding: 6px 16px;
+            letter-spacing: 0.02em;
+            transition: background-color 200ms ease;
+        }
+        .mui-exit-btn:hover {
+            background-color: #B71D18;
+        }
+
+        /* Table Container with horizontal scroll */
+        .table-scroll-container {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 8px;
+        }
+
+        /* Shared Table Styles */
+        .report-table {
+            width: 100%;
+            min-width: 760px; /* Ensures horizontal scrolling on mobile */
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 15px;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 6px 16px;
+            white-space: nowrap;
+            vertical-align: top;
+        }
+
+        .report-table th {
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.875rem;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        /* Table 1: Performance (Gray/White) */
+        .table-perf {
+            background-color: #FFFFFF;
+            border: 1px solid #e4e4e7;
+        }
+        .table-perf th,
+        .table-perf td {
+            border-top: 1px solid #e4e4e7;
+        }
+        .table-perf .title-header {
+            background-color: #e4e4e7;
+            color: #000000;
+            font-size: 1.12rem;
+            font-weight: 600;
+            padding: 10px 16px;
+            text-align: center;
+            border: 1px solid #e4e4e7;
+        }
+        .table-perf .col-header th {
+            background-color: #FFFFFF;
+            color: #000000;
+        }
+
+        /* Score % Cell Colors */
+        .score-0 { background-color: #ffa2a2; }
+        .score-50 { background-color: #fcf3cf; }
+        .score-100 { background-color: #a4f4cf; }
+
+        /* Table 2: Needing Attention (Soft Red) */
+        .table-attention {
+            background-color: #fadbd8;
+            border: 1px solid #f5b7b1;
+        }
+        .table-attention th,
+        .table-attention td {
+            border-top: 1px solid #f5b7b1;
+        }
+        .table-attention thead th {
+            background-color: #f5b7b1;
+            color: #000000;
+        }
+
+        /* Table 3: Needing Revision (Soft Orange) */
+        .table-revision {
+            background-color: #fdebd0;
+            border: 1px solid #fad7a0;
+        }
+        .table-revision th,
+        .table-revision td {
+            border-top: 1px solid #fad7a0;
+        }
+        .table-revision thead th {
+            background-color: #fad7a0;
+            color: #000000;
+        }
+
+        /* Table 4: Strong Topics (Soft Green) */
+        .table-strong {
+            background-color: #d4efdf;
+            border: 1px solid #a9dfbf;
+        }
+        .table-strong th,
+        .table-strong td {
+            border-top: 1px solid #a9dfbf;
+        }
+        .table-strong thead th {
+            background-color: #a9dfbf;
+            color: #000000;
+        }
+
+        /* Truncated topic tooltip indicator */
+        .topic-span {
+            display: inline-block;
+            cursor: default;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Sticky Top Header (Mobile-First, No Sidebar) -->
+    <header class="mui-header w-full px-4 flex items-center justify-between">
+        <!-- Left Hamburger Menu Button -->
+        <button id="menuBtn" type="button" aria-label="Menu" class="p-2 -ml-2 rounded-full text-[#637381] hover:bg-black/5 active:bg-black/10 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path opacity="0.4" d="M15.7798 4.5H5.2202C4.27169 4.5 3.5 5.06057 3.5 5.75042C3.5 6.43943 4.27169 7 5.2202 7H15.7798C16.7283 7 17.5 6.43943 17.5 5.75042C17.5 5.06054 16.7283 4.5 15.7798 4.5Z"></path>
+                <path d="M18.7798 10.75H8.2202C7.27169 10.75 6.5 11.3106 6.5 12.0004C6.5 12.6894 7.27169 13.25 8.2202 13.25H18.7798C19.7283 13.25 20.5 12.6894 20.5 12.0004C20.5 11.3105 19.7283 10.75 18.7798 10.75Z"></path>
+                <path d="M15.7798 17H5.2202C4.27169 17 3.5 17.5606 3.5 18.2504C3.5 18.9394 4.27169 19.5 5.2202 19.5H15.7798C16.7283 19.5 17.5 18.9394 17.5 18.2504C17.5 17.5606 16.7283 17 15.7798 17Z"></path>
+            </svg>
+        </button>
+
+        <!-- Right Solid Coral-Red EXIT Button -->
+        <button id="exitBtn" type="button" class="mui-exit-btn flex items-center gap-2 uppercase shadow-none">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"></path>
+            </svg>
+            EXIT
+        </button>
+    </header>
+
+    <!-- Mobile-Style Centered Main Container -->
+    <main class="w-full max-w-[480px] mx-auto px-4 pt-3 pb-16 flex-1">
+
+        <!-- Page Heading -->
+        <div class="mb-4 mt-1">
+            <h1 class="text-[20px] font-bold text-center uppercase tracking-tight text-[#1C252E]">
+                TOPICWISE ANALYSIS REPORT
+            </h1>
+        </div>
+
+        <!-- Card 1: Test Details -->
+        <section class="mui-card uppercase mb-4 space-y-2.5">
+            <div>
+                <p class="text-[14px] text-[#637381] leading-snug">TEST NAME</p>
+                <p class="text-[16px] font-semibold text-[#1C252E] leading-snug">FLT 002</p>
+            </div>
+            <div>
+                <p class="text-[14px] text-[#637381] leading-snug">DATE</p>
+                <p class="text-[16px] font-semibold text-[#1C252E] leading-snug">26 DECEMBER 2026</p>
+            </div>
+            <div>
+                <p class="text-[14px] text-[#637381] leading-snug">TIME</p>
+                <p class="text-[16px] font-semibold text-[#1C252E] leading-snug">09:35 AM</p>
+            </div>
+            <div>
+                <p class="text-[14px] text-[#637381] leading-snug">DURATION</p>
+                <p class="text-[16px] font-semibold text-[#1C252E] leading-snug">3 HOURS</p>
+            </div>
+            <div>
+                <p class="text-[14px] text-[#637381] leading-snug">TEACHER</p>
+                <p class="text-[16px] font-semibold text-[#1C252E] leading-snug">MOHAMMAD ASHRAF</p>
+            </div>
+            <div>
+                <p class="text-[14px] text-[#637381] leading-snug">CLASS</p>
+                <p class="text-[16px] font-semibold text-[#1C252E] leading-snug">JEE MAINS</p>
+            </div>
+            <div>
+                <p class="text-[14px] text-[#637381] leading-snug">SUBJECT</p>
+                <p class="text-[16px] font-semibold text-[#1C252E] leading-snug">CHEM, PHY, MATHS</p>
+            </div>
+            <div>
+                <p class="text-[14px] text-[#637381] leading-snug">MAXIMUM MARKS</p>
+                <p class="text-[16px] font-semibold text-[#1C252E] leading-snug">300</p>
+            </div>
+        </section>
+
+        <!-- Card 2: Student Summary (Updated Score to 150 OUT OF 300 / 50%) -->
+        <section class="mui-card uppercase mb-4">
+            <h2 class="text-[20px] font-bold text-[#FF5630] mb-3 tracking-tight">
+                NAMAN SARAKALE
+            </h2>
+            <div class="space-y-2.5">
+                <div>
+                    <p class="text-[14px] text-[#637381] leading-snug">CLASS</p>
+                    <p class="text-[16px] font-semibold text-[#1C252E] leading-snug">JEE MAINS</p>
+                </div>
+                <div>
+                    <p class="text-[14px] text-[#637381] leading-snug">DIVISION</p>
+                    <p class="text-[16px] font-semibold text-[#1C252E] leading-snug">BA</p>
+                </div>
+                <div>
+                    <p class="text-[14px] text-[#637381] leading-snug">ROLL NO</p>
+                    <p class="text-[16px] font-semibold text-[#1C252E] leading-snug">11</p>
+                </div>
+                <div>
+                    <p class="text-[14px] text-[#637381] leading-snug">SCORE</p>
+                    <p class="text-[16px] font-semibold text-[#1C252E] leading-snug">150 OUT OF 300</p>
+                </div>
+                <div>
+                    <p class="text-[14px] text-[#637381] leading-snug">SCORE %</p>
+                    <p class="text-[16px] font-semibold text-[#1C252E] leading-snug">50%</p>
+                </div>
+                <div>
+                    <p class="text-[14px] text-[#637381] leading-snug">TIME TAKEN</p>
+                    <p class="text-[16px] font-semibold text-[#1C252E] leading-snug">2 HRS 51 MINS</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Table 1: TOPIC PERFORMANCE BY THE STUDENT -->
+        <section class="mui-card mb-4">
+            <div class="table-scroll-container">
+                <table class="report-table table-perf" aria-label="Topic Performance By The Student">
+                    <thead>
+                        <tr>
+                            <th colspan="9" class="title-header">TOPIC PERFORMANCE BY THE STUDENT</th>
+                        </tr>
+                        <tr class="col-header">
+                            <th class="text-center">#</th>
+                            <th class="text-left">SUBJECT</th>
+                            <th class="text-left">TOPIC</th>
+                            <th class="text-center">QUESTIONS</th>
+                            <th class="text-center">ANSWERED</th>
+                            <th class="text-center">CORRECT</th>
+                            <th class="text-center">WRONG</th>
+                            <th class="text-center">MARKS</th>
+                            <th class="text-center">% SCORE</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-performance"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Table 2: TOPICS NEEDING ATTENTION -->
+        <section class="mui-card mb-4">
+            <h3 class="text-[17px] font-bold uppercase text-center text-[#1C252E] mb-2">
+                TOPICS NEEDING ATTENTION
+            </h3>
+            <div class="table-scroll-container">
+                <table class="report-table table-attention" aria-label="Topics needing attention">
+                    <thead>
+                        <tr>
+                            <th class="text-center">#</th>
+                            <th class="text-left">SUBJECT</th>
+                            <th class="text-left">TOPIC</th>
+                            <th class="text-center">QUESTIONS</th>
+                            <th class="text-center">ANSWERED</th>
+                            <th class="text-center">CORRECT</th>
+                            <th class="text-center">WRONG</th>
+                            <th class="text-center">MARKS</th>
+                            <th class="text-center">% SCORE</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-attention"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Table 3: TOPICS NEEDING REVISION (Empty Body) -->
+        <section class="mui-card mb-4">
+            <h3 class="text-[17px] font-bold uppercase text-center text-[#1C252E] mb-2">
+                TOPICS NEEDING REVISION
+            </h3>
+            <div class="table-scroll-container">
+                <table class="report-table table-revision" aria-label="Topics needing revision">
+                    <thead>
+                        <tr>
+                            <th class="text-center">#</th>
+                            <th class="text-left">SUBJECT</th>
+                            <th class="text-left">TOPIC</th>
+                            <th class="text-center">QUESTIONS</th>
+                            <th class="text-center">ANSWERED</th>
+                            <th class="text-center">CORRECT</th>
+                            <th class="text-center">WRONG</th>
+                            <th class="text-center">MARKS</th>
+                            <th class="text-center">% SCORE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Intentionally empty as in original report -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Table 4: TOPICS WHICH ARE STRONG -->
+        <section class="mui-card mb-4">
+            <h3 class="text-[17px] font-bold uppercase text-center text-[#1C252E] mb-2">
+                TOPICS WHICH ARE STRONG
+            </h3>
+            <div class="table-scroll-container">
+                <table class="report-table table-strong" aria-label="Topics which are strong">
+                    <thead>
+                        <tr>
+                            <th class="text-center">#</th>
+                            <th class="text-left">SUBJECT</th>
+                            <th class="text-left">TOPIC</th>
+                            <th class="text-center">QUESTIONS</th>
+                            <th class="text-center">ANSWERED</th>
+                            <th class="text-center">CORRECT</th>
+                            <th class="text-center">WRONG</th>
+                            <th class="text-center">MARKS</th>
+                            <th class="text-center">% SCORE</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-strong"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Notification Toast (No alert()) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#1C252E] text-white text-sm px-4 py-2 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        Action triggered
+    </div>
+
+    <script>
+        // Exact data extracted from the original report
+        const performanceData = [
+            [1, "Chemistry", "Principles Related to Practica...", "Principles Related to Practical Chemistry", 0, 0, 0, 0, 0, "0%"],
+            [2, "Chemistry", "Some Basic Concepts of Chemist...", "Some Basic Concepts of Chemistry", 2, 1, 1, 0, 4, "50%"],
+            [3, "Chemistry", "Structure of Atom", "Structure of Atom", 2, 0, 0, 0, 0, "0%"],
+            [4, "Chemistry", "Classification of Elements and...", "Classification of Elements and Periodicity in Properties", 1, 1, 1, 0, 4, "100%"],
+            [5, "Chemistry", "Chemical Bonding and Molecular...", "Chemical Bonding and Molecular Structure", 1, 1, 1, 0, 4, "100%"],
+            [6, "Chemistry", "Thermodynamics", "Thermodynamics", 1, 1, 1, 0, 4, "100%"],
+            [7, "Chemistry", "Equilibrium", "Equilibrium", 1, 1, 0, 1, 0, "0%"],
+            [8, "Chemistry", "Redox Reactions", "Redox Reactions", 1, 0, 0, 0, 0, "0%"],
+            [9, "Chemistry", "The P-Block Elements", "The P-Block Elements", 1, 0, 0, 0, 0, "0%"],
+            [10, "Chemistry", "Organic Chemistry – Some Basic...", "Organic Chemistry – Some Basic Principles and Techniques", 1, 1, 1, 0, 4, "100%"],
+            [11, "Chemistry", "Hydrocarbons", "Hydrocarbons", 1, 1, 1, 0, 4, "100%"],
+            [12, "Chemistry", "Electrochemistry", "Electrochemistry", 2, 0, 0, 0, 0, "0%"],
+            [13, "Chemistry", "Solutions", "Solutions", 2, 1, 0, 1, -1, "0%"],
+            [14, "Chemistry", "Biomolecules", "Biomolecules", 1, 0, 0, 0, 0, "0%"],
+            [15, "Chemistry", "Amines", "Amines", 1, 0, 0, 0, 0, "0%"],
+            [16, "Chemistry", "Aldehydes, Ketones and Carboxy...", "Aldehydes, Ketones and Carboxylic Acids", 1, 0, 0, 0, 0, "0%"],
+            [17, "Chemistry", "Alcohols, Phenols and Ethers", "Alcohols, Phenols and Ethers", 1, 1, 1, 0, 4, "100%"],
+            [18, "Chemistry", "Haloalkanes and Haloarenes", "Haloalkanes and Haloarenes", 1, 1, 1, 0, 4, "100%"],
+            [19, "Chemistry", " Coordination Compounds", "Coordination Compounds", 1, 1, 1, 0, 4, "100%"],
+            [20, "Chemistry", "The D and F Block Elements", "The D and F Block Elements", 1, 0, 0, 0, 0, "0%"],
+            [21, "Chemistry", "Chemical Kinetics", "Chemical Kinetics", 2, 0, 0, 0, 0, "0%"],
+            [22, "Mathematics", "Statistics", "Statistics", 0, 1, 1, 0, 4, "%"],
+            [23, "Mathematics", "Probability", "Probability", 0, 0, 0, 0, 0, "0%"],
+            [24, "Mathematics", "Relations and Functions", "Relations and Functions", 1, 1, 1, 0, 4, "100%"],
+            [25, "Mathematics", "Inverse Trigonometric Function...", "Inverse Trigonometric Functions", 1, 0, 0, 0, 0, "0%"],
+            [26, "Mathematics", "Matrices", "Matrices", 1, 1, 1, 0, 4, "100%"],
+            [27, "Mathematics", "Determinants", "Determinants", 1, 1, 1, 0, 4, "100%"],
+            [28, "Mathematics", "Continuity and Differentiabili...", "Continuity and Differentiability", 1, 0, 0, 0, 0, "0%"],
+            [29, "Mathematics", "Application of Derivatives", "Application of Derivatives", 1, 0, 0, 0, 0, "0%"],
+            [30, "Mathematics", "Integrals", "Integrals", 0, 0, 0, 0, 0, "%"],
+            [31, "Mathematics", "Application of Integrals", "Application of Integrals", 1, 0, 0, 0, 0, "0%"],
+            [32, "Mathematics", "Differential Equations", "Differential Equations", 1, 0, 0, 0, 0, "0%"],
+            [33, "Mathematics", "Vector Algebra", "Vector Algebra", 1, 1, 1, 0, 4, "100%"],
+            [34, "Mathematics", "Three Dimensional Geometry", "Three Dimensional Geometry", 1, 0, 0, 0, 0, "0%"],
+            [35, "Mathematics", "Probability", "Probability", 1, 0, 0, 0, 0, "0%"],
+            [36, "Mathematics", "Limits and Derivatives", "Limits and Derivatives", 1, 1, 0, 1, -1, "0%"],
+            [37, "Mathematics", "Introduction to Three Dimensio...", "Introduction to Three Dimensional Geometry", 1, 0, 0, 0, 0, "0%"],
+            [38, "Mathematics", "Sets", "Sets", 2, 0, 0, 0, 0, "0%"],
+            [39, "Mathematics", "Relations and Functions", "Relations and Functions", 2, 1, 1, 0, 4, "50%"],
+            [40, "Mathematics", "Trigonometric Functions", "Trigonometric Functions", 2, 1, 1, 0, 4, "50%"],
+            [41, "Mathematics", "Complex Numbers and Quadratic ...", "Complex Numbers and Quadratic Equations", 1, 0, 0, 0, 0, "0%"],
+            [42, "Mathematics", "Permutations and Combinations", "Permutations and Combinations", 1, 0, 0, 0, 0, "0%"],
+            [43, "Mathematics", "Binomial Theorem", "Binomial Theorem", 1, 1, 1, 0, 4, "100%"],
+            [44, "Mathematics", "Sequences and Series", "Sequences and Series", 1, 1, 1, 0, 4, "100%"],
+            [45, "Mathematics", "Straight Lines", "Straight Lines", 1, 1, 0, 1, -1, "0%"],
+            [46, "Mathematics", "Conic Sections", "Conic Sections", 1, 0, 0, 0, 0, "0%"],
+            [47, "Physics", " Electrostatic Potential and C...", "Electrostatic Potential and Capacitance", 1, 1, 0, 1, -1, "0%"],
+            [48, "Physics", "Motion in a Plane", "Motion in a Plane", 1, 1, 0, 1, -1, "0%"],
+            [49, "Physics", "Electric Charges and Fields", "Electric Charges and Fields", 1, 1, 1, 0, 4, "100%"],
+            [50, "Physics", "Waves", "Waves", 1, 0, 0, 0, 0, "0%"],
+            [51, "Physics", "Oscillations", "Oscillations", 0, 0, 0, 0, 0, "0%"],
+            [52, "Physics", "Kinetic Theory", "Kinetic Theory", 1, 1, 1, 0, 4, "100%"],
+            [53, "Physics", "Thermodynamics", "Thermodynamics", 1, 0, 0, 0, 0, "0%"],
+            [54, "Physics", "Thermal Properties of Matter", "Thermal Properties of Matter", 1, 0, 0, 0, 0, "0%"],
+            [55, "Physics", "Mechanical Properties of Fluid...", "Mechanical Properties of Fluids", 1, 0, 0, 0, 0, "0%"],
+            [56, "Physics", "Gravitation", "Gravitation", 1, 1, 0, 1, -1, "0%"],
+            [57, "Physics", "System of Particles and Rotati...", "System of Particles and Rotational Motion", 2, 0, 0, 0, 0, "0%"],
+            [58, "Physics", "Laws of Motion", "Laws of Motion", 0, 0, 0, 0, 0, "0%"],
+            [59, "Physics", "Units and Measurements", "Units and Measurements", 2, 1, 1, 0, 4, "50%"],
+            [60, "Physics", "Current Electricity", "Current Electricity", 1, 0, 0, 0, 0, "0%"],
+            [61, "Physics", "Moving Charges and Magnetism", "Moving Charges and Magnetism", 1, 0, 0, 0, 0, "0%"],
+            [62, "Physics", "Magnetism and Matter", "Magnetism and Matter", 1, 1, 0, 1, -1, "0%"],
+            [63, "Physics", "Electromagnetic Induction", "Electromagnetic Induction", 1, 0, 0, 0, 0, "0%"],
+            [64, "Physics", "Alternating Current", "Alternating Current", 1, 0, 0, 0, 0, "0%"],
+            [65, "Physics", "Electromagnetic Waves", "Electromagnetic Waves", 1, 0, 0, 0, 0, "0%"],
+            [66, "Physics", "Ray Optics and Optical Instrum...", "Ray Optics and Optical Instruments", 1, 0, 0, 0, 0, "0%"],
+            [67, "Physics", "Wave Optics", "Wave Optics", 1, 1, 1, 0, 4, "100%"],
+            [68, "Physics", "Dual Nature of Radiation and M...", "Dual Nature of Radiation and Matter", 1, 1, 1, 0, 4, "100%"],
+            [69, "Physics", "Atoms", "Atoms", 1, 1, 0, 1, -1, "0%"],
+            [70, "Physics", "Nuclei", "Nuclei", 1, 1, 0, 1, -1, "0%"],
+            [71, "Physics", " Semiconductor Electronics", "Semiconductor Electronics", 1, 0, 0, 0, 0, "0%"]
+        ];
+
+        // Populate Table 1: Performance
+        const perfBody = document.getElementById("tbody-performance");
+        performanceData.forEach(row => {
+            const tr = document.createElement("tr");
+            let scoreClass = "score-0";
+            if (row[9] === "50%") scoreClass = "score-50";
+            else if (row[9] === "100%") scoreClass = "score-100";
+
+            tr.innerHTML = `
+                <td class="text-center">${row[0]}</td>
+                <td class="text-left">${row[1]}</td>
+                <td class="text-left"><span class="topic-span" title="${row[3]}">${row[2]}</span></td>
+                <td class="text-center">${row[4]}</td>
+                <td class="text-center">${row[5]}</td>
+                <td class="text-center">${row[6]}</td>
+                <td class="text-center">${row[7]}</td>
+                <td class="text-center">${row[8]}</td>
+                <td class="text-center ${scoreClass}">${row[9]}</td>
+            `;
+            perfBody.appendChild(tr);
+        });
+
+        // Populate Table 2: Topics Needing Attention (non-100% rows, re-indexed)
+        const attentionData = performanceData
+            .filter(row => row[9] !== "100%")
+            .map((row, idx) => [idx + 1, ...row.slice(1)]);
+
+        const attentionBody = document.getElementById("tbody-attention");
+        attentionData.forEach(row => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td class="text-center">${row[0]}</td>
+                <td class="text-left">${row[1]}</td>
+                <td class="text-left"><span class="topic-span" title="${row[3]}">${row[2]}</span></td>
+                <td class="text-center">${row[4]}</td>
+                <td class="text-center">${row[5]}</td>
+                <td class="text-center">${row[6]}</td>
+                <td class="text-center">${row[7]}</td>
+                <td class="text-center">${row[8]}</td>
+                <td class="text-center">${row[9]}</td>
+            `;
+            attentionBody.appendChild(tr);
+        });
+
+        // Populate Table 4: Topics Which Are Strong (100% rows, re-indexed)
+        const strongData = performanceData
+            .filter(row => row[9] === "100%")
+            .map((row, idx) => [idx + 1, ...row.slice(1)]);
+
+        const strongBody = document.getElementById("tbody-strong");
+        strongData.forEach(row => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td class="text-center">${row[0]}</td>
+                <td class="text-left">${row[1]}</td>
+                <td class="text-left"><span class="topic-span" title="${row[3]}">${row[2]}</span></td>
+                <td class="text-center">${row[4]}</td>
+                <td class="text-center">${row[5]}</td>
+                <td class="text-center">${row[6]}</td>
+                <td class="text-center">${row[7]}</td>
+                <td class="text-center">${row[8]}</td>
+                <td class="text-center">${row[9]}</td>
+            `;
+            strongBody.appendChild(tr);
+        });
+
+        // Toast helper for header buttons
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.classList.remove("opacity-0");
+            toast.classList.add("opacity-100");
+            setTimeout(() => {
+                toast.classList.remove("opacity-100");
+                toast.classList.add("opacity-0");
+            }, 2200);
+        }
+
+        document.getElementById("menuBtn").addEventListener("click", () => {
+            showToast("Mobile view menu");
+        });
+
+        document.getElementById("exitBtn").addEventListener("click", () => {
+            showToast("Exit clicked");
+        });
+    </script>
+</body>
+</html>
+```

@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Onlinetest - Kota's Institute of Excellence</title>
+  <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #673ab7;
+      --primary-dark: #512da8;
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text: rgba(0, 0, 0, 0.87);
+      --text-secondary: rgba(0, 0, 0, 0.54);
+      --divider: rgba(0, 0, 0, 0.12);
+      --success: #2c892a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #e9e9ef;
+      font-family: Roboto, "Helvetica Neue", sans-serif;
+      color: var(--text);
+    }
+
+    /* Mobile-only app container */
+    .mobile-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.16);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      background-color: var(--primary);
+      color: #ffffff;
+      height: 56px;
+      padding: 0 8px 0 12px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 3px 5px -1px rgba(0,0,0,.2), 0 6px 10px 0 rgba(0,0,0,.14), 0 1px 18px 0 rgba(0,0,0,.12);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .toolbar-logo {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .toolbar-title {
+      font-size: 18px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: inherit;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Dropdown Menu */
+    .menu-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 29;
+    }
+
+    .menu-backdrop.open {
+      display: block;
+    }
+
+    .menu-panel {
+      display: none;
+      position: fixed;
+      top: 52px;
+      right: 12px;
+      min-width: 180px;
+      background: var(--surface);
+      border-radius: 4px;
+      box-shadow: 0 5px 5px -3px rgba(0,0,0,.2), 0 8px 10px 1px rgba(0,0,0,.14), 0 3px 14px 2px rgba(0,0,0,.12);
+      padding: 8px 0;
+      z-index: 30;
+    }
+
+    .menu-panel.open {
+      display: block;
+    }
+
+    .menu-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0 16px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .menu-item:hover {
+      background: rgba(0, 0, 0, 0.04);
+    }
+
+    /* Main Scroll Content */
+    .content-wrapper {
+      padding: 16px 12px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mat-card {
+      background: var(--surface);
+      border-radius: 4px;
+      box-shadow: 0 2px 1px -1px rgba(0,0,0,.2), 0 1px 1px 0 rgba(0,0,0,.14), 0 1px 3px 0 rgba(0,0,0,.12);
+      overflow: hidden;
+    }
+
+    /* Profile Card */
+    .profile-card {
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .profile-name {
+      font-size: 22px;
+      font-weight: 500;
+      color: #202326;
+      margin: 0 0 14px;
+      align-self: flex-start;
+      padding-left: 4px;
+    }
+
+    .avatar-box {
+      width: 170px;
+      height: 155px;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #eaeaea 25%, transparent 25%),
+        linear-gradient(-45deg, #eaeaea 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #eaeaea 75%),
+        linear-gradient(-45deg, transparent 75%, #eaeaea 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .avatar-box svg {
+      width: 148px;
+      height: 138px;
+      display: block;
+    }
+
+    /* Expansion Panel */
+    .expansion-panel {
+      background: var(--surface);
+      border-radius: 4px;
+      box-shadow: 0 3px 1px -2px rgba(0,0,0,.2), 0 2px 2px 0 rgba(0,0,0,.14), 0 1px 5px 0 rgba(0,0,0,.12);
+      overflow: hidden;
+    }
+
+    .expansion-header {
+      width: 100%;
+      background: var(--surface);
+      border: none;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .expansion-indicator {
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--text-secondary);
+      border-bottom: 2px solid var(--text-secondary);
+      transform: rotate(45deg);
+      transition: transform 0.22s ease;
+      margin-left: 12px;
+      flex-shrink: 0;
+    }
+
+    .expansion-panel.open .expansion-indicator {
+      transform: rotate(-135deg);
+    }
+
+    .expansion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s ease;
+      padding: 0 18px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: rgba(0, 0, 0, 0.72);
+    }
+
+    .expansion-panel.open .expansion-body {
+      max-height: 500px;
+      padding: 0 18px 16px;
+    }
+
+    .expansion-body a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    /* Test List Card */
+    .test-card-header {
+      padding: 16px 16px 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .test-card-title {
+      font-size: 18px;
+      font-weight: 500;
+      margin: 0 0 4px;
+      color: var(--text);
+    }
+
+    .test-card-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .refresh-btn {
+      color: var(--primary);
+    }
+
+    .refresh-btn.spinning .material-icons {
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .progress-bar {
+      height: 3px;
+      width: 100%;
+      background: rgba(103, 58, 183, 0.14);
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .progress-bar.active {
+      opacity: 1;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 45%;
+      background: var(--primary);
+      animation: progressSlide 1.1s ease-in-out infinite;
+    }
+
+    @keyframes progressSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+
+    .test-list-container {
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 4px;
+      margin: 0 12px 14px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .test-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 14px;
+      gap: 12px;
+      border-bottom: 1px solid var(--divider);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .test-item:last-child {
+      border-bottom: none;
+    }
+
+    .test-item:active {
+      background: rgba(0, 0, 0, 0.04);
+    }
+
+    .test-leading-icon {
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .test-leading-icon.upcoming {
+      color: var(--primary);
+    }
+
+    .test-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .test-name-row {
+      font-size: 14px;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .test-name-label {
+      font-weight: 500;
+    }
+
+    .test-subjects {
+      font-size: 15px;
+      font-weight: 500;
+      margin: 2px 0;
+      color: var(--text);
+    }
+
+    .test-faculty,
+    .test-schedule {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .mini-fab {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 5px -1px rgba(0,0,0,.2), 0 6px 10px 0 rgba(0,0,0,.14), 0 1px 18px 0 rgba(0,0,0,.12);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .mini-fab.graded {
+      background-color: var(--success);
+      color: #ffffff;
+    }
+
+    .mini-fab.disabled {
+      background-color: #e0e0e0;
+      color: rgba(0, 0, 0, 0.38);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 20px;
+      box-shadow: 0 11px 15px -7px rgba(0,0,0,.2), 0 24px 38px 3px rgba(0,0,0,.14), 0 9px 46px 8px rgba(0,0,0,.12);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 500;
+      margin: 0 0 6px;
+    }
+
+    .modal-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0 0 14px;
+    }
+
+    .modal-row {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .btn-flat {
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-weight: 500;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--divider);
+      background: transparent;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-weight: 500;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #323232;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 4px;
+      font-size: 13.5px;
+      box-shadow: 0 3px 5px -1px rgba(0,0,0,.2), 0 6px 10px 0 rgba(0,0,0,.14);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-shell">
+    <!-- Top Toolbar -->
+    <header class="toolbar">
+      <div class="toolbar-logo" aria-hidden="true">
+        <svg viewBox="0 0 2377.9 2004.2" width="40" height="36">
+          <path fill="#EF508C" d="M725.3,254.8c0,0,93.5,246.5,386.8,191.3s255-229.5,255-229.5s236.5,244.8,297.5,565.3c53.3,279.4-27.8,639.7-501.6,646.1c-465.4,6.3-577.1-281.6-571.4-573.7C597.6,556.7,725.3,254.8,725.3,254.8z"/>
+          <path fill="#A42E77" d="M1617.9,645.9c0,0,35.8-111.3,127.5,4.3c114.8,144.5,29.8,505.8-204,641.8C1528.6,1279.2,1766.7,1066.7,1617.9,645.9z"/>
+          <path fill="#F170A7" d="M1180.1,1419.3c-195.8,11.2-412.3-341.2-301.8-476.1s208.3,31.7,293.3,7.9c85-23.8,204-198.4,297.5-111.1C1562.6,927.4,1456.4,1403.5,1180.1,1419.3z"/>
+          <ellipse cx="942.1" cy="710.8" rx="191.3" ry="181.6"/>
+          <ellipse cx="1328.8" cy="666" rx="182.8" ry="181.6"/>
+          <ellipse fill="#FFFFFF" cx="948.4" cy="694.7" rx="167.9" ry="155.1"/>
+          <ellipse fill="#FFFFFF" cx="1326.7" cy="656.5" rx="167.9" ry="155.1"/>
+          <ellipse fill="#003A47" cx="893.2" cy="696.9" rx="70.1" ry="72.3"/>
+          <ellipse fill="#003A47" cx="1275.7" cy="679.9" rx="70.1" ry="72.3"/>
+          <path fill="#EDBF51" d="M1141.8,752.1c0,0-72.3,55.3-51,97.8s59.5,29.8,59.5,29.8s68,0,63.8-46.8C1209.8,786.1,1141.8,752.1,1141.8,752.1z"/>
+        </svg>
+      </div>
+      <div class="toolbar-title">Kota's Institute of Excellence</div>
+      <button class="icon-btn" id="menuBtn" aria-label="More options">
+        <span class="material-icons">more_vert</span>
+      </button>
+    </header>
+
+    <!-- Dropdown Menu -->
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+    <div class="menu-panel" id="menuPanel" role="menu">
+      <button class="menu-item" id="menuProfile">
+        <span class="material-icons">person</span>
+        Student Profile
+      </button>
+      <button class="menu-item" id="menuHelp">
+        <span class="material-icons">help_outline</span>
+        Support
+      </button>
+      <button class="menu-item" id="menuSignOut">
+        <span class="material-icons">logout</span>
+        Sign Out
+      </button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="content-wrapper">
+      <!-- Profile Card -->
+      <section class="mat-card profile-card">
+        <h1 class="profile-name">Naman sarakale</h1>
+        <div class="avatar-box" title="Student Avatar">
+          <svg viewBox="0 0 220 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Human silhouette">
+            <path
+              fill="#546065"
+              d="M116 24c16 0 30 9 37 23 6 13 8 34 6 58-2 19-8 35-17 45-3 4-3 9 2 13 13 10 34 15 53 23 11 5 18 12 20 21H29c2-9 9-16 20-21 19-8 40-13 53-23 5-4 5-9 2-13-9-10-15-26-17-45-2-24 0-45 6-58 7-14 21-23 37-23z"
+            />
+          </svg>
+        </div>
+      </section>
+
+      <!-- Instructions Accordion -->
+      <section class="expansion-panel" id="instructionsPanel">
+        <button class="expansion-header" id="instructionsToggle" aria-expanded="false" aria-controls="instructionsBody">
+          <span>INSTRUCTIONS FOR TAKING ONLINE TEST</span>
+          <span class="expansion-indicator"></span>
+        </button>
+        <div class="expansion-body" id="instructionsBody">
+          <p>
+            The tests assigned to you by your teachers would be listed below. You can start your test at the scheduled time as mentioned. The test 'Launch' button will get active a few minutes before the start time of the test. You will be asked to give permission for using the camera; please accept the request. After you 'Launch' the test, you will be asked to take a photograph of yours for verification purpose. Please note that the teacher would be monitoring you live while the test is in progress.
+          </p>
+          <p style="margin-bottom:0;">
+            <a href="https://www.lovemytestonline.com/instructions.html" target="_blank" rel="noopener">Detailed Instructions</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- Available Tests Card -->
+      <section class="mat-card">
+        <div class="test-card-header">
+          <div>
+            <h2 class="test-card-title">AVAILABLE TEST FOR YOU :</h2>
+            <p class="test-card-subtitle">The tests assigned to you are listed below, you can start your test at the scheduled time.</p>
+          </div>
+          <button class="icon-btn refresh-btn" id="refreshBtn" aria-label="Refresh tests">
+            <span class="material-icons">refresh</span>
+          </button>
+        </div>
+        <div class="progress-bar" id="progressBar">
+          <div class="progress-bar-fill"></div>
+        </div>
+
+        <div class="test-list-container" id="testList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Test Detail Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title" id="modalTitle"></h3>
+      <p class="modal-subtitle" id="modalSubtitle"></p>
+      <div class="modal-row" id="modalFaculty"></div>
+      <div class="modal-row" id="modalSchedule"></div>
+      <div class="modal-row" id="modalStatus"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="modalClose">Close</button>
+        <button class="btn-flat" id="modalAction">View Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const tests = [
+      {
+        id: 1,
+        name: "FLT 002",
+        subjects: "Chem, Phy, Maths",
+        faculty: "Mohammad Ashraf",
+        schedule: "@ Dec 26, 9:35 AM",
+        status: "graded",
+        reportUrl: "./flt-002-report.html"
+      },
+      { id: 2, name: "DPP 11TH JEE AND NEET", subjects: "Physics", faculty: "SAJAD AHMAD LONE", schedule: "@ Dec 26, 8:21 AM", status: "upcoming" },
+      { id: 3, name: "FLT 001", subjects: "Chem, Phy, Maths", faculty: "Mohammad Ashraf", schedule: "@ Dec 19, 9:40 AM", status: "graded" },
+      { id: 4, name: "XII JEE B RBTS-06", subjects: "Chem, Phy, Maths", faculty: "Mohammad Ashraf", schedule: "@ Dec 12, 9:35 AM", status: "graded" },
+      { id: 5, name: "XII JEE B RBTS-05", subjects: "Chem, Phy, Maths", faculty: "Mohammad Ashraf", schedule: "@ Dec 9, 2:00 PM", status: "graded" },
+      { id: 6, name: "XII JEE B RBTS-04", subjects: "Chem, Phy, Maths", faculty: "Mohammad Ashraf", schedule: "@ Dec 5, 2:00 PM", status: "graded" },
+      { id: 7, name: "XII JEE B RBTS-03", subjects: "Chem, Phy, Maths", faculty: "Mohammad Ashraf", schedule: "@ Dec 2, 2:10 PM", status: "graded" },
+      { id: 8, name: "CLASS 12 JEE B RBTS 002", subjects: "Chem, Phy, Maths", faculty: "Mohammad Ashraf", schedule: "@ Nov 28, 9:40 AM", status: "graded" }
+    ];
+
+    const testListEl = document.getElementById("testList");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+    }
+
+    function renderTests() {
+      testListEl.innerHTML = "";
+      tests.forEach((t) => {
+        const isGraded = t.status === "graded";
+        const item = document.createElement("div");
+        item.className = "test-item";
+        item.innerHTML = `
+          <span class="material-icons test-leading-icon ${isGraded ? "" : "upcoming"}">
+            ${isGraded ? "attach_file" : "hourglass_bottom"}
+          </span>
+          <div class="test-meta">
+            <div class="test-name-row">
+              <span class="test-name-label">Test name: </span>
+              <span>${t.name}</span>
+            </div>
+            <div class="test-subjects">${t.subjects}</div>
+            <div class="test-faculty">${t.faculty}</div>
+            <div class="test-schedule">${t.schedule}</div>
+          </div>
+          <button class="mini-fab ${isGraded ? "graded" : "disabled"}" ${isGraded ? "" : "disabled"} aria-label="${isGraded ? "Grading report" : "Test not started"}">
+            <span class="material-icons">${isGraded ? "grading" : "navigate_next"}</span>
+          </button>
+        `;
+
+        const fabBtn = item.querySelector(".mini-fab");
+        if (isGraded && t.reportUrl) {
+          fabBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            window.location.href = t.reportUrl;
+          });
+        }
+
+        item.addEventListener("click", () => openModal(t));
+        testListEl.appendChild(item);
+      });
+    }
+
+    // Menu toggle
+    const menuBtn = document.getElementById("menuBtn");
+    const menuPanel = document.getElementById("menuPanel");
+    const menuBackdrop = document.getElementById("menuBackdrop");
+
+    function toggleMenu(open) {
+      menuPanel.classList.toggle("open", open);
+      menuBackdrop.classList.toggle("open", open);
+    }
+
+    menuBtn.addEventListener("click", () => toggleMenu(!menuPanel.classList.contains("open")));
+    menuBackdrop.addEventListener("click", () => toggleMenu(false));
+    document.getElementById("menuProfile").addEventListener("click", () => { toggleMenu(false); showToast("Student: Naman sarakale"); });
+    document.getElementById("menuHelp").addEventListener("click", () => { toggleMenu(false); showToast("Contact Kota's Institute support"); });
+    document.getElementById("menuSignOut").addEventListener("click", () => { toggleMenu(false); showToast("Signed out (demo)"); });
+
+    // Accordion
+    const panel = document.getElementById("instructionsPanel");
+    const toggle = document.getElementById("instructionsToggle");
+    toggle.addEventListener("click", () => {
+      const isOpen = panel.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    // Refresh
+    const refreshBtn = document.getElementById("refreshBtn");
+    const progressBar = document.getElementById("progressBar");
+    refreshBtn.addEventListener("click", () => {
+      refreshBtn.classList.add("spinning");
+      progressBar.classList.add("active");
+      setTimeout(() => {
+        refreshBtn.classList.remove("spinning");
+        progressBar.classList.remove("active");
+        showToast("Test list refreshed");
+      }, 950);
+    });
+
+    // Modal
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalAction = document.getElementById("modalAction");
+    let activeReportUrl = "";
+
+    function openModal(t) {
+      activeReportUrl = t.reportUrl || "";
+      document.getElementById("modalTitle").textContent = t.name;
+      document.getElementById("modalSubtitle").textContent = t.subjects;
+      document.getElementById("modalFaculty").textContent = "Faculty: " + t.faculty;
+      document.getElementById("modalSchedule").textContent = "Schedule: " + t.schedule;
+      const isGraded = t.status === "graded";
+      document.getElementById("modalStatus").textContent = "Status: " + (isGraded ? "Graded / Report Available" : "Scheduled (Not Active Yet)");
+      modalAction.textContent = isGraded ? "View Report" : "Not Available";
+      modalAction.disabled = !isGraded;
+      modalAction.style.opacity = isGraded ? "1" : "0.5";
+      modalBackdrop.classList.add("open");
+    }
+
+    document.getElementById("modalClose").addEventListener("click", () => modalBackdrop.classList.remove("open"));
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) modalBackdrop.classList.remove("open");
+    });
+    modalAction.addEventListener("click", () => {
+      modalBackdrop.classList.remove("open");
+      if (activeReportUrl) {
+        window.location.href = activeReportUrl;
+      } else {
+        showToast("Report not available yet");
+      }
+    });
+
+    renderTests();
+  </script>
+</body>
+</html>
